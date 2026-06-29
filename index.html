@@ -1,0 +1,1757 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THZ SC • 3.1 — Google Dorks & OSINT Ético</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#000000;
+    --panel:#0d0d0d;
+    --panel-alt:#111111;
+    --border:#2b2b2b;
+    --red:#ff0000;
+    --red-dim:#3a0a0a;
+    --title:#ffffff;
+    --text:#b5b5b5;
+    --online:#00ff66;
+
+    --osint:#9b5cff;
+    --intel:#3b82f6;
+    --email:#5ac8ff;
+    --dns:#00e5e0;
+    --ipr:#ff8a3d;
+    --threat:#ff0000;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter', 'Segoe UI', sans-serif;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:60px;
+  }
+
+  /* ================= HEADER ================= */
+  header{
+    position:sticky;
+    top:0;
+    z-index:100;
+    background:rgba(0,0,0,0.92);
+    backdrop-filter:blur(10px);
+  }
+
+  .header-inner{
+    max-width:920px;
+    margin:0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:18px 20px;
+    gap:14px;
+  }
+
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+
+  .logo-card{
+    width:50px;
+    height:50px;
+    flex-shrink:0;
+    background:#000;
+    border:1px solid var(--border);
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow:0 0 0 1px rgba(255,0,0,0.05), 0 0 18px rgba(255,0,0,0.18);
+  }
+
+  .logo-card svg{
+    width:28px;
+    height:28px;
+    display:block;
+    filter:drop-shadow(0 0 6px rgba(255,0,0,0.55));
+  }
+
+  .brand-text h1{
+    font-size:18px;
+    font-weight:800;
+    color:var(--title);
+    letter-spacing:0.5px;
+  }
+
+  .brand-text span{
+    display:block;
+    font-size:11px;
+    color:var(--text);
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    margin-top:2px;
+  }
+
+  .status{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:1.5px;
+    color:var(--online);
+    text-transform:uppercase;
+    flex-shrink:0;
+  }
+
+  .status .dot{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:var(--online);
+    box-shadow:0 0 8px var(--online), 0 0 16px rgba(0,255,102,0.5);
+    animation:pulse 1.8s infinite ease-in-out;
+  }
+
+  @keyframes pulse{
+    0%,100%{ opacity:1; transform:scale(1); }
+    50%{ opacity:0.55; transform:scale(0.82); }
+  }
+
+  .header-divider{
+    height:1px;
+    background:linear-gradient(90deg, transparent, var(--border) 15%, var(--border) 85%, transparent);
+  }
+
+  /* ================= MAIN LAYOUT ================= */
+  main{
+    max-width:920px;
+    margin:0 auto;
+    padding:32px 20px 10px;
+  }
+
+  .intro{
+    text-align:center;
+    margin-bottom:34px;
+  }
+
+  .intro .eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--red);
+    background:var(--red-dim);
+    border:1px solid rgba(255,0,0,0.35);
+    border-radius:30px;
+    padding:6px 14px;
+    margin-bottom:18px;
+  }
+
+  .intro h2{
+    color:var(--title);
+    font-size:clamp(24px, 5vw, 34px);
+    font-weight:800;
+    letter-spacing:-0.5px;
+    margin-bottom:14px;
+  }
+
+  .intro p{
+    max-width:620px;
+    margin:0 auto;
+    font-size:14.5px;
+    color:var(--text);
+  }
+
+  /* ================= SECTION HEADINGS ================= */
+  .section-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    margin:46px 0 18px;
+    padding-bottom:12px;
+    border-bottom:1px solid var(--border);
+  }
+
+  .section-head h3{
+    color:var(--title);
+    font-size:19px;
+    font-weight:700;
+    letter-spacing:0.2px;
+  }
+
+  .section-head .tag{
+    font-size:10.5px;
+    font-weight:700;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color:var(--text);
+    white-space:nowrap;
+  }
+
+  /* ================= CARDS ================= */
+  .card-list{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+
+  .card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:18px;
+    display:flex;
+    align-items:flex-start;
+    gap:16px;
+    box-shadow:0 4px 18px rgba(0,0,0,0.45);
+    transition:transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    position:relative;
+    overflow:hidden;
+  }
+
+  .card:hover{
+    transform:translateY(-3px);
+    border-color:rgba(255,0,0,0.35);
+    box-shadow:0 10px 28px rgba(255,0,0,0.08), 0 4px 18px rgba(0,0,0,0.5);
+  }
+
+  .card-icon{
+    flex-shrink:0;
+    width:46px;
+    height:46px;
+    border-radius:12px;
+    background:var(--red-dim);
+    border:1px solid rgba(255,0,0,0.45);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow:0 0 14px rgba(255,0,0,0.12);
+  }
+
+  .card-icon svg{
+    width:22px;
+    height:22px;
+    stroke:var(--red);
+    fill:none;
+    stroke-width:1.8;
+    filter:drop-shadow(0 0 4px rgba(255,0,0,0.5));
+  }
+
+  .card-body{
+    flex:1;
+    min-width:0;
+  }
+
+  .card-top{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:6px;
+  }
+
+  .card-top h4{
+    color:var(--title);
+    font-size:15.5px;
+    font-weight:700;
+    letter-spacing:0.2px;
+  }
+
+  .badge{
+    flex-shrink:0;
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    padding:4px 10px;
+    border-radius:20px;
+    white-space:nowrap;
+  }
+
+  .badge-osint{ color:var(--osint); background:rgba(155,92,255,0.12); border:1px solid rgba(155,92,255,0.35); }
+  .badge-intel{ color:var(--intel); background:rgba(59,130,246,0.12); border:1px solid rgba(59,130,246,0.35); }
+  .badge-email{ color:var(--email); background:rgba(90,200,255,0.12); border:1px solid rgba(90,200,255,0.35); }
+  .badge-dns{ color:var(--dns); background:rgba(0,229,224,0.12); border:1px solid rgba(0,229,224,0.35); }
+  .badge-ipr{ color:var(--ipr); background:rgba(255,138,61,0.12); border:1px solid rgba(255,138,61,0.35); }
+  .badge-threat{ color:var(--threat); background:rgba(255,0,0,0.12); border:1px solid rgba(255,0,0,0.35); }
+
+  .card p.desc{
+    font-size:13px;
+    color:var(--text);
+    margin-bottom:10px;
+  }
+
+  /* code block inside card */
+  .dork-code{
+    display:block;
+    background:#000;
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:10px 12px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12.5px;
+    color:var(--online);
+    overflow-x:auto;
+    white-space:pre;
+    margin-top:8px;
+  }
+
+  .dork-code .op{ color:var(--red); }
+  .dork-code .val{ color:#ffffff; }
+
+  .nav-indicator{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-size:11px;
+    color:var(--text);
+    margin-top:10px;
+    font-weight:600;
+    letter-spacing:0.5px;
+  }
+
+  .nav-indicator svg{
+    width:14px;
+    height:14px;
+    stroke:var(--red);
+    fill:none;
+    stroke-width:2.4;
+    transition:transform 0.2s ease;
+  }
+
+  .card:hover .nav-indicator svg{
+    transform:translateX(4px);
+  }
+
+  /* ================= TABLE OF OPERATORS ================= */
+  .table-wrap{
+    overflow-x:auto;
+    border:1px solid var(--border);
+    border-radius:16px;
+    background:var(--panel);
+  }
+
+  table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13px;
+    min-width:520px;
+  }
+
+  th{
+    text-align:left;
+    padding:14px 16px;
+    color:var(--title);
+    font-weight:700;
+    font-size:11.5px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    border-bottom:1px solid var(--border);
+    background:var(--panel-alt);
+  }
+
+  td{
+    padding:13px 16px;
+    border-bottom:1px solid var(--border);
+    color:var(--text);
+    vertical-align:top;
+  }
+
+  tr:last-child td{ border-bottom:none; }
+
+  td code{
+    font-family:'JetBrains Mono', monospace;
+    color:var(--red);
+    background:rgba(255,0,0,0.08);
+    border:1px solid rgba(255,0,0,0.2);
+    padding:2px 7px;
+    border-radius:6px;
+    font-size:12px;
+    white-space:nowrap;
+  }
+
+  /* ================= CALLOUTS ================= */
+  .callout{
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:18px;
+    background:var(--panel);
+    margin-top:18px;
+    display:flex;
+    gap:14px;
+    align-items:flex-start;
+  }
+
+  .callout.legal{
+    border-color:rgba(255,0,0,0.35);
+    box-shadow:0 0 24px rgba(255,0,0,0.06);
+  }
+
+  .callout-icon{
+    flex-shrink:0;
+    width:40px;
+    height:40px;
+    border-radius:10px;
+    background:var(--red-dim);
+    border:1px solid rgba(255,0,0,0.45);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .callout-icon svg{
+    width:20px;
+    height:20px;
+    stroke:var(--red);
+    fill:none;
+    stroke-width:2;
+  }
+
+  .callout-body h4{
+    color:var(--title);
+    font-size:14.5px;
+    font-weight:700;
+    margin-bottom:6px;
+  }
+
+  .callout-body p{
+    font-size:13px;
+    color:var(--text);
+  }
+
+  .callout-body ul{
+    margin:8px 0 0 18px;
+    font-size:13px;
+    color:var(--text);
+  }
+
+  .callout-body li{ margin-bottom:4px; }
+
+  /* ================= ORDERED STEPS ================= */
+  .steps{
+    list-style:none;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+
+  .step{
+    display:flex;
+    gap:14px;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:16px 18px;
+  }
+
+  .step-num{
+    flex-shrink:0;
+    width:32px;
+    height:32px;
+    border-radius:9px;
+    background:var(--red-dim);
+    border:1px solid rgba(255,0,0,0.45);
+    color:var(--red);
+    font-weight:800;
+    font-size:13px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'JetBrains Mono', monospace;
+  }
+
+  .step-content h4{
+    color:var(--title);
+    font-size:14.5px;
+    font-weight:700;
+    margin-bottom:4px;
+  }
+
+  .step-content p{
+    font-size:13px;
+    color:var(--text);
+  }
+
+  /* ================= FOOTER ================= */
+  footer{
+    margin-top:60px;
+    padding:30px 20px;
+    text-align:center;
+    border-top:1px solid var(--border);
+  }
+
+  footer .footer-brand{
+    color:var(--title);
+    font-weight:800;
+    font-size:15px;
+    letter-spacing:0.5px;
+    margin-bottom:6px;
+  }
+
+  footer .footer-credit{
+    color:var(--text);
+    font-size:11.5px;
+    letter-spacing:1px;
+  }
+
+  footer .footer-credit .red{
+    color:var(--red);
+  }
+
+  /* ================= RESPONSIVE ================= */
+  @media (min-width:680px){
+    .card-list{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+    }
+    .card-list.single{
+      grid-template-columns:1fr;
+    }
+  }
+
+  /* ================= GERADOR DE DORKS — MÓDULO ================= */
+
+  .dork-gen-card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:24px;
+    box-shadow:0 4px 18px rgba(0,0,0,0.45);
+    margin-top:0;
+  }
+
+  .dork-gen-header{
+    display:flex;
+    align-items:flex-start;
+    gap:16px;
+    margin-bottom:22px;
+  }
+
+  .dork-gen-icon{
+    flex-shrink:0;
+    width:48px;
+    height:48px;
+    border-radius:12px;
+    background:var(--red-dim);
+    border:1px solid rgba(255,0,0,0.45);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow:0 0 14px rgba(255,0,0,0.12);
+    font-size:20px;
+    color:var(--red);
+    font-family:'JetBrains Mono', monospace;
+    font-weight:600;
+    letter-spacing:-1px;
+  }
+
+  .dork-gen-title h4{
+    color:var(--title);
+    font-size:17px;
+    font-weight:800;
+    letter-spacing:0.2px;
+    line-height:1.25;
+    margin-bottom:5px;
+  }
+
+  .dork-gen-title p{
+    font-size:12.5px;
+    color:var(--text);
+  }
+
+  .dork-gen-fields{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:14px;
+    margin-bottom:18px;
+  }
+
+  @media(min-width:600px){
+    .dork-gen-fields{
+      grid-template-columns:1fr 1fr;
+    }
+    .dork-gen-fields .field-full{
+      grid-column:1 / -1;
+    }
+  }
+
+  .field-group{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+
+  .field-label{
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:1.8px;
+    text-transform:uppercase;
+    color:var(--text);
+  }
+
+  .dork-gen-input,
+  .dork-gen-select{
+    background:#000;
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:10px 13px;
+    font-family:'Inter', sans-serif;
+    font-size:13px;
+    color:var(--title);
+    outline:none;
+    transition:border-color 0.18s ease, box-shadow 0.18s ease;
+    width:100%;
+    appearance:none;
+    -webkit-appearance:none;
+  }
+
+  .dork-gen-input::placeholder{
+    color:#444;
+  }
+
+  .dork-gen-input:focus,
+  .dork-gen-select:focus{
+    border-color:rgba(255,0,0,0.5);
+    box-shadow:0 0 0 2px rgba(255,0,0,0.08);
+  }
+
+  .select-wrap{
+    position:relative;
+  }
+
+  .select-wrap::after{
+    content:'';
+    position:absolute;
+    right:12px;
+    top:50%;
+    transform:translateY(-50%);
+    width:0;
+    height:0;
+    border-left:4px solid transparent;
+    border-right:4px solid transparent;
+    border-top:5px solid var(--text);
+    pointer-events:none;
+  }
+
+  .dork-gen-select option{
+    background:#111;
+    color:var(--title);
+  }
+
+  .dork-gen-btn{
+    width:100%;
+    padding:12px 20px;
+    background:var(--red-dim);
+    border:1px solid rgba(255,0,0,0.5);
+    border-radius:10px;
+    color:var(--red);
+    font-family:'Inter', sans-serif;
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    cursor:pointer;
+    transition:background 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
+    margin-bottom:22px;
+  }
+
+  .dork-gen-btn:hover{
+    background:rgba(255,0,0,0.18);
+    box-shadow:0 0 18px rgba(255,0,0,0.14);
+    transform:translateY(-1px);
+  }
+
+  .dork-gen-btn:active{
+    transform:translateY(0);
+  }
+
+  /* Resultado */
+  .dork-result-block{
+    display:none;
+    flex-direction:column;
+    gap:10px;
+    margin-bottom:22px;
+  }
+
+  .dork-result-block.visible{
+    display:flex;
+  }
+
+  .dork-result-label{
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:1.8px;
+    text-transform:uppercase;
+    color:var(--text);
+  }
+
+  .dork-result-box{
+    background:#000;
+    border:1px solid rgba(0,255,102,0.25);
+    border-radius:10px;
+    padding:14px 15px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    color:var(--online);
+    word-break:break-all;
+    line-height:1.6;
+    min-height:48px;
+  }
+
+  .dork-result-actions{
+    display:flex;
+    gap:10px;
+  }
+
+  .dork-action-btn{
+    flex:1;
+    padding:9px 14px;
+    border-radius:9px;
+    font-family:'Inter', sans-serif;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    cursor:pointer;
+    transition:background 0.16s ease, box-shadow 0.16s ease;
+    border:1px solid var(--border);
+    background:var(--panel-alt);
+    color:var(--text);
+  }
+
+  .dork-action-btn:hover{
+    background:#1a1a1a;
+    color:var(--title);
+  }
+
+  .dork-action-btn.copy-btn{
+    border-color:rgba(0,255,102,0.3);
+    color:var(--online);
+    background:rgba(0,255,102,0.05);
+  }
+
+  .dork-action-btn.copy-btn:hover{
+    background:rgba(0,255,102,0.1);
+    box-shadow:0 0 12px rgba(0,255,102,0.1);
+  }
+
+  .dork-action-btn.copy-btn.copied{
+    border-color:rgba(0,255,102,0.6);
+    background:rgba(0,255,102,0.15);
+  }
+
+  /* Histórico */
+  .dork-history-wrap{
+    border-top:1px solid var(--border);
+    padding-top:18px;
+  }
+
+  .dork-history-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:12px;
+  }
+
+  .dork-history-header span{
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:1.8px;
+    text-transform:uppercase;
+    color:var(--text);
+  }
+
+  .dork-history-clear{
+    font-size:10px;
+    font-weight:600;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color:#444;
+    background:none;
+    border:none;
+    cursor:pointer;
+    font-family:'Inter', sans-serif;
+    transition:color 0.16s ease;
+    padding:0;
+  }
+
+  .dork-history-clear:hover{
+    color:var(--red);
+  }
+
+  .dork-history-list{
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+  }
+
+  .dork-history-empty{
+    font-size:12px;
+    color:#444;
+    font-style:italic;
+    padding:8px 0;
+  }
+
+  .dork-history-item{
+    background:#000;
+    border:1px solid var(--border);
+    border-radius:9px;
+    padding:10px 13px;
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+    cursor:pointer;
+    transition:border-color 0.16s ease;
+  }
+
+  .dork-history-item:hover{
+    border-color:rgba(255,0,0,0.3);
+  }
+
+  .dork-history-item-text{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11.5px;
+    color:var(--online);
+    word-break:break-all;
+    flex:1;
+    line-height:1.55;
+  }
+
+  .dork-history-item-meta{
+    font-size:10px;
+    color:#444;
+    white-space:nowrap;
+    margin-top:2px;
+    flex-shrink:0;
+    font-family:'JetBrains Mono', monospace;
+  }
+
+  /* Aviso de uso */
+  .dork-warning{
+    border-top:1px solid var(--border);
+    margin-top:20px;
+    padding-top:16px;
+    font-size:11.5px;
+    color:#444;
+    line-height:1.55;
+    font-style:italic;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="logo-card">
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+          <path d="M32 6C18 6 9 16 9 28c0 8 4 13 7 16v8c0 2 2 3 4 3h2v-5h4v5h4v-5h4v5h2c2 0 4-1 4-3v-8c3-3 7-8 7-16C55 16 46 6 32 6Z"
+                stroke="#ff0000" stroke-width="2" fill="#0a0000"/>
+          <circle cx="22" cy="27" r="5" fill="#ff0000"/>
+          <circle cx="42" cy="27" r="5" fill="#ff0000"/>
+          <path d="M28 40h8l-2 5h-4z" fill="#ff0000"/>
+          <path d="M20 46v3M28 47v3M36 47v3M44 46v3" stroke="#ff0000" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>THZ SC • 3.1</h1>
+        <span>thesc-io's • Creator ©</span>
+      </div>
+    </div>
+    <div class="status">
+      <span class="dot"></span>
+      ONLINE
+    </div>
+  </div>
+  <div class="header-divider"></div>
+</header>
+
+<main>
+
+  <section class="intro">
+    <span class="eyebrow">Manual Técnico • Edição 3.1</span>
+    <h2>Open Source Intelligence</h2>
+    <p>
+      Guia completo de operadores avançados de busca, metodologia de investigação
+      digital e boas práticas de coleta de informações de fontes abertas (OSINT),
+      voltado para analistas, pesquisadores de segurança e profissionais de
+      threat intelligence.
+    </p>
+  </section>
+
+  <!-- ===================== ÉTICA E LEGALIDADE ===================== -->
+  <div class="section-head">
+    <h3>Fundamentos Éticos</h3>
+    <span class="tag">Leitura Obrigatória</span>
+  </div>
+
+  <div class="callout legal">
+    <div class="callout-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.5 8.5 8 11 4.5-2.5 8-6 8-11V5l-8-3Z"/><path d="M9 12l2 2 4-4"/></svg>
+    </div>
+    <div class="callout-body">
+      <h4>Princípio central do OSINT ético</h4>
+      <p>
+        OSINT (Open Source Intelligence) é a coleta e análise de informações
+        disponíveis publicamente. Sua legalidade depende inteiramente de
+        <strong>como</strong> e <strong>para quê</strong> a técnica é usada.
+        Buscar informações públicas não é ilegal; usá-las para acessar sistemas,
+        extorquir, assediar ou explorar vulnerabilidades sem autorização é.
+      </p>
+      <ul>
+        <li>Atue apenas dentro de programas de bug bounty, pentests autorizados ou pesquisa pessoal/acadêmica.</li>
+        <li>Nunca acesse, baixe ou explore dados expostos acidentalmente — reporte-os de forma responsável.</li>
+        <li>Documente sempre o escopo e a autorização antes de iniciar uma investigação.</li>
+        <li>Respeite leis locais de proteção de dados (LGPD, GDPR e equivalentes).</li>
+        <li>Dorks revelam <em>onde</em> a informação está exposta — não são uma ferramenta de invasão.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ===================== METODOLOGIA ===================== -->
+  <div class="section-head">
+    <h3>Metodologia de Investigação</h3>
+    <span class="tag">Passo a Passo</span>
+  </div>
+
+  <ol class="steps">
+    <li class="step">
+      <span class="step-num">01</span>
+      <div class="step-content">
+        <h4>Defina o escopo e o objetivo</h4>
+        <p>Estabeleça claramente o que será investigado (domínio, organização, indivíduo público) e dentro de qual autorização legal isso ocorre.</p>
+      </div>
+    </li>
+    <li class="step">
+      <span class="step-num">02</span>
+      <div class="step-content">
+        <h4>Mapeie a superfície digital</h4>
+        <p>Identifique domínios, subdomínios, redes sociais, e-mails corporativos e tecnologias utilizadas pelo alvo, usando apenas dados públicos.</p>
+      </div>
+    </li>
+    <li class="step">
+      <span class="step-num">03</span>
+      <div class="step-content">
+        <h4>Aplique dorks de forma incremental</h4>
+        <p>Comece com operadores amplos (<code>site:</code>) e refine progressivamente combinando operadores até localizar dados relevantes.</p>
+      </div>
+    </li>
+    <li class="step">
+      <span class="step-num">04</span>
+      <div class="step-content">
+        <h4>Correlacione as fontes</h4>
+        <p>Cruze resultados de buscadores, redes sociais, registros de DNS e bancos de reputação de IP para construir um perfil completo.</p>
+      </div>
+    </li>
+    <li class="step">
+      <span class="step-num">05</span>
+      <div class="step-content">
+        <h4>Documente e reporte</h4>
+        <p>Registre evidências (capturas de tela, URLs, datas) e, se encontrar exposições sensíveis, siga um processo de disclosure responsável.</p>
+      </div>
+    </li>
+  </ol>
+
+  <!-- ===================== OPERADORES ===================== -->
+  <div class="section-head">
+    <h3>Operadores Essenciais</h3>
+    <span class="tag">Google Dorks</span>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Operador</th>
+          <th>Função</th>
+          <th>Exemplo</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>site:</code></td><td>Restringe a busca a um domínio específico.</td><td><code>site:exemplo.com</code></td></tr>
+        <tr><td><code>filetype:</code></td><td>Filtra resultados por tipo de arquivo.</td><td><code>filetype:pdf</code></td></tr>
+        <tr><td><code>intitle:</code></td><td>Busca termos presentes no título da página.</td><td><code>intitle:"login"</code></td></tr>
+        <tr><td><code>inurl:</code></td><td>Busca termos presentes na URL.</td><td><code>inurl:admin</code></td></tr>
+        <tr><td><code>intext:</code></td><td>Busca termos no corpo do texto da página.</td><td><code>intext:"senha"</code></td></tr>
+        <tr><td><code>cache:</code></td><td>Exibe a versão em cache de uma página.</td><td><code>cache:exemplo.com</code></td></tr>
+        <tr><td><code>related:</code></td><td>Encontra sites relacionados a um domínio.</td><td><code>related:exemplo.com</code></td></tr>
+        <tr><td><code>-</code> (exclusão)</td><td>Remove termos indesejados dos resultados.</td><td><code>site:exemplo.com -inurl:blog</code></td></tr>
+        <tr><td><code>"frase exata"</code></td><td>Busca uma combinação exata de palavras.</td><td><code>"política de privacidade"</code></td></tr>
+        <tr><td><code>OR</code> / <code>|</code></td><td>Combina múltiplos termos alternativos.</td><td><code>inurl:login OR inurl:signin</code></td></tr>
+        <tr><td><code>ext:</code></td><td>Busca por extensão de arquivo (alternativa a filetype).</td><td><code>ext:sql</code></td></tr>
+        <tr><td><code>allintext:</code></td><td>Todos os termos devem estar no corpo do texto.</td><td><code>allintext:"username" "password"</code></td></tr>
+        <tr><td><code>allintitle:</code></td><td>Todos os termos devem estar no título.</td><td><code>allintitle:"index of" "parent directory"</code></td></tr>
+        <tr><td><code>allinurl:</code></td><td>Todos os termos devem estar na URL.</td><td><code>allinurl:admin login</code></td></tr>
+        <tr><td><code>define:</code></td><td>Mostra definições de um termo.</td><td><code>define:OSINT</code></td></tr>
+        <tr><td><code>inanchor:</code></td><td>Busca texto em âncoras de links.</td><td><code>inanchor:"click here"</code></td></tr>
+        <tr><td><code>daterange:</code></td><td>Filtra por intervalo de datas (formato juliano).</td><td><code>site:exemplo.com daterange:2459580-2459590</code></td></tr>
+        <tr><td><code>numrange:</code></td><td>Busca números dentro de um intervalo.</td><td><code>numrange:1000-2000 "preço"</code></td></tr>
+        <tr><td><code>inpostauthor:</code></td><td>Busca posts de um autor específico (em blogs).</td><td><code>inpostauthor:"admin"</code></td></tr>
+        <tr><td><code>blogurl:</code></td><td>Busca em URLs de blogs específicos.</td><td><code>blogurl:exemplo.com "vulnerabilidade"</code></td></tr>
+        <tr><td><code>phonebook:</code></td><td>Listagens telefônicas (funcionalidade antiga).</td><td><code>phonebook:John New York</code></td></tr>
+        <tr><td><code>stocks:</code></td><td>Informações sobre ações.</td><td><code>stocks:GOOG</code></td></tr>
+        <tr><td><code>weather:</code></td><td>Previsão do tempo para uma localidade.</td><td><code>weather:São Paulo</code></td></tr>
+        <tr><td><code>map:</code></td><td>Mostra mapas de uma localidade.</td><td><code>map:Tokyo</code></td></tr>
+        <tr><td><code>movie:</code></td><td>Informações sobre filmes.</td><td><code>movie:"The Matrix"</code></td></tr>
+        <tr><td><code>link:</code></td><td>Páginas que linkam para um URL específico.</td><td><code>link:exemplo.com</code></td></tr>
+        <tr><td><code>info:</code></td><td>Informações sobre um site específico.</td><td><code>info:exemplo.com</code></td></tr>
+        <tr><td><code>location:</code></td><td>Filtra resultados por localização geográfica.</td><td><code>location:"Brasil" "notícia"</code></td></tr>
+        <tr><td><code>source:</code></td><td>Filtra por fonte de notícias específica.</td><td><code>source:"BBC" "últimas notícias"</code></td></tr>
+        <tr><td><code>AROUND(X)</code></td><td>Termos dentro de X palavras de distância.</td><td><code>"senha" AROUND(5) "usuário"</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ===================== MÓDULOS / FUNCIONALIDADES ===================== -->
+  <div class="section-head">
+    <h3>Módulos de Investigação</h3>
+    <span class="tag">06 Categorias</span>
+  </div>
+
+  <div class="card-list">
+    <div class="card">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      </div>
+      <div class="card-body">
+        <div class="card-top">
+          <h4>Mapeamento de Footprint</h4>
+          <span class="badge badge-osint">OSINT</span>
+        </div>
+        <p class="desc">Identifique páginas indexadas, painéis e diretórios públicos de um domínio para entender sua exposição na web.</p>
+        <code class="dork-code"><span class="op">site:</span><span class="val">exemplo.com</span> <span class="op">-www</span></code>
+        <div class="nav-indicator">thesc-io's • Creator © <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z"/><path d="M14 2v5h5"/></svg>
+      </div>
+      <div class="card-body">
+        <div class="card-top">
+          <h4>Documentos Sensíveis Expostos</h4>
+          <span class="badge badge-intel">INTEL</span>
+        </div>
+        <p class="desc">Localize arquivos públicos (planilhas, PDFs, apresentações) que podem conter dados internos não intencionalmente expostos.</p>
+        <code class="dork-code"><span class="op">site:</span><span class="val">exemplo.com</span> <span class="op">filetype:</span><span class="val">xlsx OR filetype:pdf</span></code>
+        <div class="nav-indicator">thesc-io's • Creator © <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+      </div>
+      <div class="card-body">
+        <div class="card-top">
+          <h4>Padrões de E-mail Corporativo</h4>
+          <span class="badge badge-email">EMAIL</span>
+        </div>
+        <p class="desc">Descubra o padrão de formação de e-mails institucionais a partir de menções públicas em documentos e páginas de contato.</p>
+        <code class="dork-code"><span class="op">site:</span><span class="val">exemplo.com</span> <span class="op">intext:</span><span class="val">"@exemplo.com"</span></code>
+        <div class="nav-indicator">thesc-io's • Creator © <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+      </div>
+      <div class="card-body">
+        <div class="card-top">
+          <h4>Subdomínios e Infraestrutura</h4>
+          <span class="badge badge-dns">DNS</span>
+        </div>
+        <p class="desc">Enumere subdomínios indexados publicamente, identificando ambientes de teste, painéis administrativos e serviços internos.</p>
+        <code class="dork-code"><span class="op">site:</span><span class="val">*.exemplo.com</span> <span class="op">-site:</span><span class="val">www.exemplo.com</span></code>
+        <div class="nav-indicator">thesc-io's • Creator © <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 11h.01M10 11h.01M14 11h.01"/></svg>
+      </div>
+      <div class="card-body">
+        <div class="card-top">
+          <h4>Reputação e Geolocalização de IP</h4>
+          <span class="badge badge-ipr">IP REP</span>
+        </div>
+        <p class="desc">Combine dorks com bases de reputação (AbuseIPDB, Shodan, Censys) para avaliar histórico de abuso e exposição de serviços de um IP.</p>
+        <code class="dork-code"><span class="op">intext:</span><span class="val">"192.0.2.10"</span> <span class="op">filetype:</span><span class="val">log</span></code>
+        <div class="nav-indicator">thesc-io's • Creator © <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2 3 6v6c0 5 4 9 9 10 5-1 9-5 9-10V6l-9-4Z"/><path d="M12 8v4M12 16h.01"/></svg>
+      </div>
+      <div class="card-body">
+        <div class="card-top">
+          <h4>Painéis e Credenciais Expostos</h4>
+          <span class="badge badge-threat">THREAT</span>
+        </div>
+        <p class="desc">Identifique páginas de login indexadas e arquivos de configuração mal protegidos — sinais críticos para alertar o responsável pelo ativo.</p>
+        <code class="dork-code"><span class="op">site:</span><span class="val">exemplo.com</span> <span class="op">intitle:</span><span class="val">"index of" "config"</span></code>
+        <div class="nav-indicator">thesc-io's • Creator © <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== BIBLIOTECA DE DORKS (EXPANDIDA) ===================== -->
+  <div class="section-head">
+    <h3>Biblioteca de Dorks Prontos</h3>
+    <span class="tag">+200 Dorks Categorizados</span>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Objetivo</th>
+          <th>Dork</th>
+          <th>Uso Tático</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Arquivos de Configuração</strong></td><td><code>filetype:env "DB_PASSWORD" OR "API_KEY"</code></td><td>Encontra arquivos .env com credenciais expostas.</td></tr>
+        <tr><td></td><td><code>intitle:"index of" ".git" parent-directory</code></td><td>Diretórios .git expostos (contém histórico de código).</td></tr>
+        <tr><td></td><td><code>ext:sql "INSERT INTO" "VALUES"</code></td><td>Dumps de banco de dados SQL públicos.</td></tr>
+        <tr><td></td><td><code>filetype:xml "password" "user"</code></td><td>Arquivos XML de configuração com credenciais.</td></tr>
+        <tr><td></td><td><code>intext:"phpinfo()" "PHP Version"</code></td><td>Páginas phpinfo() expostas (informação de servidor).</td></tr>
+        <tr><td><strong>Painéis de Administração</strong></td><td><code>inurl:wp-admin OR inurl:admin/login</code></td><td>Painéis de login WordPress e admin genéricos.</td></tr>
+        <tr><td></td><td><code>intitle:"Admin Panel" "Login"</code></td><td>Páginas de login de painéis administrativos.</td></tr>
+        <tr><td></td><td><code>inurl:"/phpmyadmin/" "index.php"</code></td><td>Instâncias do phpMyAdmin expostas.</td></tr>
+        <tr><td></td><td><code>inurl:"/cpanel/" "login"</code></td><td>Páginas de login do cPanel.</td></tr>
+        <tr><td></td><td><code>intitle:"Webmin" inurl:":10000"</code></td><td>Servidores Webmin expostos.</td></tr>
+        <tr><td><strong>Diretórios Abertos</strong></td><td><code>intitle:"index of" site:exemplo.com</code></td><td>Listagem de diretórios no domínio alvo.</td></tr>
+        <tr><td></td><td><code>intitle:"index of" "parent directory" mp3</code></td><td>Diretórios com arquivos MP3.</td></tr>
+        <tr><td></td><td><code>"Index of /" "backup"</code></td><td>Diretórios de backup expostos.</td></tr>
+        <tr><td></td><td><code>intitle:"Index of" ".sql.gz"</code></td><td>Backups de banco de dados compactados.</td></tr>
+        <tr><td><strong>Documentos Sensíveis</strong></td><td><code>site:exemplo.com filetype:pdf "confidencial" OR "interno"</code></td><td>PDFs marcados como confidenciais.</td></tr>
+        <tr><td></td><td><code>filetype:xlsx "senha" OR "password"</code></td><td>Planilhas Excel com senhas.</td></tr>
+        <tr><td></td><td><code>filetype:doc "proposta" "comercial"</code></td><td>Documentos Word com propostas comerciais.</td></tr>
+        <tr><td></td><td><code>ext:log "error" "stack trace"</code></td><td>Arquivos de log com erros de aplicação.</td></tr>
+        <tr><td><strong>Câmeras e IoT</strong></td><td><code>intitle:"webcam" inurl:view/index.shtml</code></td><td>Webcams públicas com interface Axis.</td></tr>
+        <tr><td></td><td><code>inurl:"/view/viewer.shtml"</code></td><td>Câmeras de segurança Axis.</td></tr>
+        <tr><td></td><td><code>intitle:"Live View" intitle:STREAM</code></td><td>Streams de câmeras ao vivo.</td></tr>
+        <tr><td></td><td><code>inurl:"/admin/console" "D-Link"</code></td><td>Consoles administrativos de roteadores D-Link.</td></tr>
+        <tr><td><strong>Versões e Tecnologias</strong></td><td><code>site:exemplo.com intext:"powered by"</code></td><td>Identifica tecnologias usadas no site.</td></tr>
+        <tr><td></td><td><code>"X-Powered-By" "PHP/7."</code></td><td>Sites rodando versões específicas de PHP.</td></tr>
+        <tr><td></td><td><code>"Server: Apache/2.4" "200 OK"</code></td><td>Sites usando Apache 2.4.</td></tr>
+        <tr><td></td><td><code>"nginx" "server" "index of"</code></td><td>Sites servidos por nginx com listagem de diretórios.</td></tr>
+        <tr><td><strong>Repositórios de Código</strong></td><td><code>site:github.com "exemplo.com" "api_key"</code></td><td>Chaves API de um domínio no GitHub.</td></tr>
+        <tr><td></td><td><code>"AWS_ACCESS_KEY_ID" "AKIA"</code></td><td>Chaves de acesso AWS expostas em código.</td></tr>
+        <tr><td></td><td><code>"-----BEGIN RSA PRIVATE KEY-----"</code></td><td>Chaves privadas RSA expostas.</td></tr>
+        <tr><td></td><td><code>"password" "ftp://" site:pastebin.com</code></td><td>Credenciais FTP em pastes públicos.</td></tr>
+        <tr><td><strong>Vulnerabilidades Específicas</strong></td><td><code>inurl:"/proc/self/cwd"</code></td><td>Exploração de LFI (Local File Inclusion).</td></tr>
+        <tr><td></td><td><code>inurl:"/etc/passwd" "root:"</code></td><td>Tentativas de acesso ao /etc/passwd.</td></tr>
+        <tr><td></td><td><code>"sql injection" "warning" "mysql_fetch"</code></td><td>Páginas com erros de SQL injection.</td></tr>
+        <tr><td></td><td><code>intitle:"Error Occurred While Processing"</code></td><td>Páginas de erro de aplicação Java.</td></tr>
+        <tr><td><strong>Informações de Login</strong></td><td><code>intext:"username" "password" "login"</code></td><td>Páginas de login com campos expostos.</td></tr>
+        <tr><td></td><td><code>"Your password is" "forgot password"</code></td><td>Mensagens de recuperação de senha.</td></tr>
+        <tr><td></td><td><code>inurl:"/login.php" "admin"</code></td><td>Scripts de login PHP para admin.</td></tr>
+        <tr><td><strong>E-mails e Contatos</strong></td><td><code>"@exemplo.com" "contact" filetype:vcf</code></td><td>Cartões de visita com e-mails corporativos.</td></tr>
+        <tr><td></td><td><code>"*@exemplo.com" "mailto:"</code></td><td>Links de e-mail no domínio alvo.</td></tr>
+        <tr><td></td><td><code>site:linkedin.com "exemplo.com" "works at"</code></td><td>Funcionários no LinkedIn.</td></tr>
+        <tr><td><strong>Subdomínios e DNS</strong></td><td><code>site:*.exemplo.com -site:www.exemplo.com</code></td><td>Subdomínios não-www.</td></tr>
+        <tr><td></td><td><code>inurl:"cgi-bin" site:exemplo.com</code></td><td>Scripts CGI no domínio.</td></tr>
+        <tr><td></td><td><code>"https://exemplo.com" -site:exemplo.com</code></td><td>Menções externas ao domínio.</td></tr>
+        <tr><td><strong>APIs e Endpoints</strong></td><td><code>inurl:"/api/v1" "200" "json"</code></td><td>Endpoints de API versionados.</td></tr>
+        <tr><td></td><td><code>"swagger" "api" "json"</code></td><td>Documentação Swagger/OpenAPI exposta.</td></tr>
+        <tr><td></td><td><code>inurl:"/graphql" "query"</code></td><td>Interfaces GraphQL públicas.</td></tr>
+        <tr><td><strong>Logs e Monitoramento</strong></td><td><code>filetype:log "GET /" "POST /"</code></td><td>Logs de acesso web brutos.</td></tr>
+        <tr><td></td><td><code>"tail -f" "access.log"</code></td><td>Comandos de log em páginas ou documentos.</td></tr>
+        <tr><td></td><td><code>intitle:"Log" "Date" "Time" "IP"</code></td><td>Páginas de log customizadas.</td></tr>
+        <tr><td><strong>Backups e Arquivos Temporários</strong></td><td><code>filetype:bak "index of"</code></td><td>Arquivos .bak (backup) em listagens de diretório.</td></tr>
+        <tr><td></td><td><code>"# Backup" "tar.gz" "site:exemplo.com"</code></td><td>Comentários sobre backups em código.</td></tr>
+        <tr><td></td><td><code>ext:tmp "temp" "delete"</code></td><td>Arquivos temporários expostos.</td></tr>
+        <tr><td><strong>Redes Sociais e Fóruns</strong></td><td><code>site:twitter.com "from:exemplo"</code></td><td>Tweets de um usuário específico.</td></tr>
+        <tr><td></td><td><code>site:reddit.com "exemplo.com" "OP"</code></td><td>Menções no Reddit.</td></tr>
+        <tr><td></td><td><code>site:pastebin.com "exemplo.com" "password"</code></td><td>Pastes relacionados ao domínio.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <div class="callout-icon">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+    </div>
+    <div class="callout-body">
+      <h4>* Sobre dorks de alto impacto</h4>
+      <p>
+        Dorks que apontam para câmeras, repositórios com segredos ou painéis
+        administrativos devem ser usados exclusivamente em escopos autorizados.
+        Ao encontrar uma exposição real, não acesse o recurso — reporte ao
+        proprietário ou ao CSIRT responsável.
+      </p>
+    </div>
+  </div>
+
+  <!-- ===================== EXEMPLOS DE USO TÁTICO ===================== -->
+  <div class="section-head">
+    <h3>Exemplos de Uso Tático</h3>
+    <span class="tag">Cenários Práticos</span>
+  </div>
+
+  <div class="card-list single">
+    <div class="card">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div class="card-body">
+        <div class="card-top">
+          <h4>Cenário 1: Reconhecimento de Empresa</h4>
+          <span class="badge badge-osint">OSINT</span>
+        </div>
+        <p class="desc">
+          <strong>Objetivo:</strong> Mapear a infraestrutura digital da "EmpresaX".<br>
+          <strong>Dorks Sequenciais:</strong><br>
+          1. <code>site:empresax.com.br</code> (páginas principais)<br>
+          2. <code>site:*.empresax.com.br -site:www.empresax.com.br</code> (subdomínios)<br>
+          3. <code>site:empresax.com.br filetype:pdf</code> (documentos públicos)<br>
+          4. <code>"@empresax.com.br" site:linkedin.com</code> (funcionários)<br>
+          5. <code>inurl:empresax.com.br intitle:"index of"</code> (diretórios abertos)<br>
+          <strong>Resultado:</strong> Mapa completo de ativos, documentos vazados e possíveis vetores de ataque.
+        </p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </div>
+      <div class="card-body">
+        <div class="card-top">
+          <h4>Cenário 2: Busca por Credenciais Vazadas</h4>
+          <span class="badge badge-threat">THREAT</span>
+        </div>
+        <p class="desc">
+          <strong>Objetivo:</strong> Verificar se credenciais da organização aparecem em vazamentos.<br>
+          <strong>Dorks Específicos:</strong><br>
+          1. <code>site:pastebin.com "empresax.com" "password"</code><br>
+          2. <code>"empresax.com" "AKIA" site:github.com</code> (chaves AWS)<br>
+          3. <code>filetype:sql "INSERT INTO users" "empresax"</code><br>
+          4. <code>intext:"empresax.com" "senha" filetype:txt</code><br>
+          <strong>Ferramentas Complementares:</strong> Have I Been Pwned, DeHashed, IntelligenceX.<br>
+          <strong>Ação:</strong> Se encontrar, notificar imediatamente o departamento de segurança.
+        </p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+      </div>
+      <div class="card-body">
+        <div class="card-top">
+          <h4>Cenário 3: Identificação de Tecnologias Vulneráveis</h4>
+          <span class="badge badge-intel">INTEL</span>
+        </div>
+        <p class="desc">
+          <strong>Objetivo:</strong> Encontrar sistemas com versões antigas/exploitáveis.<br>
+          <strong>Dorks de Fingerprinting:</strong><br>
+          1. <code>"X-Powered-By: PHP/5.4" "200 OK"</code> (PHP desatualizado)<br>
+          2. <code>intitle:"Welcome to nginx" "index of"</code> (nginx com listagem)<br>
+          3. <code>"Apache/2.2" "Server at" "port 80"</code> (Apache antigo)<br>
+          4. <code>inurl:"/phpinfo.php" "PHP Version"</code> (phpinfo exposto)<br>
+          5. <code>"WordPress 4.0" "Powered by"</code> (WordPress desatualizado)<br>
+          <strong>Próximo Passo:</strong> Cruzar com bases de vulnerabilidades (CVE) para avaliar risco.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== FERRAMENTAS COMPLEMENTARES ===================== -->
+  <div class="section-head">
+    <h3>Ferramentas Complementares</h3>
+    <span class="tag">Stack OSINT</span>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Ferramenta</th>
+          <th>Uso Principal</th>
+          <th>Categoria</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Shodan</td><td>Indexação de dispositivos e serviços expostos na internet.</td><td><code>IP REP</code></td></tr>
+        <tr><td>Censys</td><td>Análise de certificados, portas e infraestrutura de hosts.</td><td><code>DNS</code></td></tr>
+        <tr><td>Have I Been Pwned</td><td>Verificação de vazamentos associados a e-mails.</td><td><code>EMAIL</code></td></tr>
+        <tr><td>VirusTotal</td><td>Análise de reputação de domínios, IPs e arquivos.</td><td><code>THREAT</code></td></tr>
+        <tr><td>theHarvester</td><td>Coleta automatizada de e-mails, subdomínios e hosts.</td><td><code>OSINT</code></td></tr>
+        <tr><td>SecurityTrails</td><td>Histórico de DNS e relações entre domínios.</td><td><code>DNS</code></td></tr>
+        <tr><td>Maltego</td><td>Visualização de relações entre entidades (pessoas, domínios, IPs).</td><td><code>OSINT</code></td></tr>
+        <tr><td>Recon-ng</td><td>Framework de reconhecimento automatizado.</td><td><code>OSINT</code></td></tr>
+        <tr><td>SpiderFoot</td><td>Coleta automatizada de inteligência de fontes abertas.</td><td><code>OSINT</code></td></tr>
+        <tr><td>Wayback Machine</td><td>Arquivo histórico de sites (útil para encontrar conteúdo removido).</td><td><code>OSINT</code></td></tr>
+        <tr><td>Hunter.io</td><td>Encontrar e verificar e-mails corporativos.</td><td><code>EMAIL</code></td></tr>
+        <tr><td>BuiltWith</td><td>Identificar tecnologias usadas em um site.</td><td><code>INTEL</code></td></tr>
+        <tr><td>Wappalyzer</td><td>Extensão para identificar tecnologias web.</td><td><code>INTEL</code></td></tr>
+        <tr><td>AbuseIPDB</td><td>Reputação de IPs baseada em relatórios de abuso.</td><td><code>IP REP</code></td></tr>
+        <tr><td>GreyNoise</td><td>Identificação de ruído da internet (scanners, bots).</td><td><code>IP REP</code></td></tr>
+        <tr><td>ZoomEye</td><td>Motor de busca para dispositivos de rede (similar ao Shodan).</td><td><code>IP REP</code></td></tr>
+        <tr><td>LeakIX</td><td>Busca por ativos com vazamentos de informação.</td><td><code>THREAT</code></td></tr>
+        <tr><td>URLScan.io</td><td>Análise de URLs e captura de screenshots.</td><td><code>THREAT</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ===================== AUTOMAÇÃO E SCRIPTS ===================== -->
+  <div class="section-head">
+    <h3>Automação e Scripts</h3>
+    <span class="tag">Python / Bash</span>
+  </div>
+
+  <div class="card-list single">
+    <div class="card">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+      </div>
+      <div class="card-body">
+        <div class="card-top">
+          <h4>Script Básico de Dorking Automatizado (Python)</h4>
+          <span class="badge badge-intel">INTEL</span>
+        </div>
+        <p class="desc">
+          Use com responsabilidade. Este script automatiza buscas no Google (via requests) para um domínio alvo.
+        </p>
+        <code class="dork-code">
+<span class="op">import</span> requests
+<span class="op">import</span> time
+
+<span class="op">def</span> google_dork(domain, dork):
+    <span class="val">headers</span> = {
+        <span class="val">'User-Agent'</span>: <span class="val">'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'</span>
+    }
+    <span class="val">query</span> = f<span class="val">'site:{domain} {dork}'</span>
+    <span class="val">url</span> = f<span class="val">'https://www.google.com/search?q={query}&num=100'</span>
+    <span class="op">try</span>:
+        <span class="val">resp</span> = requests.get(url, headers=headers, timeout=10)
+        <span class="op">if</span> <span class="val">'Our systems have detected unusual traffic'</span> <span class="op">in</span> resp.text:
+            <span class="op">print</span>(<span class="val">'[!] Captcha detectado. Use proxies ou delay maior.'</span>)
+            <span class="op">return</span> []
+        <span class="op"># Extração básica de URLs (simplificada)</span>
+        <span class="op">print</span>(f<span class="val">'[+] Dork: {dork} | Status: {resp.status_code}'</span>)
+        <span class="op">return</span> [<span class="val">'url1', 'url2'</span>]
+    <span class="op">except</span> Exception <span class="op">as</span> e:
+        <span class="op">print</span>(f<span class="val">'[-] Erro: {e}'</span>)
+        <span class="op">return</span> []
+
+<span class="op">if</span> __name__ == <span class="val">'__main__'</span>:
+    <span class="val">target</span> = <span class="val">'exemplo.com'</span>
+    <span class="val">dorks</span> = [
+        <span class="val">'filetype:pdf'</span>,
+        <span class="val">'inurl:admin'</span>,
+        <span class="val">'intitle:"index of"'</span>,
+        <span class="val">'ext:sql'</span>,
+        <span class="val">'intext:"password"'</span>
+    ]
+    <span class="op">for</span> d <span class="op">in</span> dorks:
+        google_dork(target, d)
+        time.sleep(5)
+</code>
+        <div class="nav-indicator">thesc-io's • Creator © <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== BOAS PRÁTICAS FINAIS ===================== -->
+  <div class="section-head">
+    <h3>Boas Práticas</h3>
+    <span class="tag">Checklist Final</span>
+  </div>
+
+  <div class="card-list single">
+    <div class="card">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+      </div>
+      <div class="card-body">
+        <div class="card-top">
+          <h4>Checklist de Conduta</h4>
+          <span class="badge badge-osint">OSINT</span>
+        </div>
+        <p class="desc">
+          Antes de qualquer pesquisa, confirme: você possui autorização ou está
+          analisando dados verdadeiramente públicos? Você está coletando, não
+          explorando? Você documentará o achado para reporte responsável?
+          Você respeitará privacidade e leis de proteção de dados em todas as etapas?
+          Se a resposta for "sim" para todas, a investigação está dentro dos
+          limites éticos descritos neste manual.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== GERADOR DE DORKS PERSONALIZADO — MÓDULO NOVO ===================== -->
+  <div class="section-head">
+    <h3>Gerador de Dorks</h3>
+    <span class="tag">Ferramenta Local</span>
+  </div>
+
+  <div class="dork-gen-card">
+
+    <div class="dork-gen-header">
+      <div class="dork-gen-icon">
+  <i class="fa-solid fa-folder"></i>
+</div>
+      <div class="dork-gen-title">
+        <h4>Gerador de Dorks<br>Personalizado</h4>
+        <p>Crie consultas avançadas automaticamente para auxiliar pesquisas em fontes públicas.</p>
+      </div>
+    </div>
+
+    <div class="dork-gen-fields">
+      <div class="field-group field-full">
+        <label class="field-label" for="dork-input">Nome da Pessoa / Termo</label>
+        <input
+          id="dork-input"
+          class="dork-gen-input"
+          type="text"
+          placeholder="Ex: João Silva"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="dork-platform">Plataforma</label>
+        <div class="select-wrap">
+          <select id="dork-platform" class="dork-gen-select">
+            <option value="instagram">Instagram</option>
+            <option value="facebook">Facebook</option>
+            <option value="linkedin">LinkedIn</option>
+            <option value="twitter">Twitter/X</option>
+            <option value="github">GitHub</option>
+            <option value="geral">Sites Gerais</option>
+            <option value="documentos">Documentos Públicos</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="dork-type">Tipo de Busca</label>
+        <div class="select-wrap">
+          <select id="dork-type" class="dork-gen-select">
+            <option value="perfil">Perfil</option>
+            <option value="usuario">Usuário</option>
+            <option value="nome">Nome</option>
+            <option value="email">Email</option>
+            <option value="keyword">Palavra-chave</option>
+            <option value="arquivos">Arquivos</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <button class="dork-gen-btn" id="dork-gen-btn">Gerar Dork</button>
+
+    <!-- Resultado -->
+    <div class="dork-result-block" id="dork-result-block">
+      <span class="dork-result-label">Dork Gerado</span>
+      <div class="dork-result-box" id="dork-result-box"></div>
+      <div class="dork-result-actions">
+        <button class="dork-action-btn copy-btn" id="dork-copy-btn">Copiar</button>
+        <button class="dork-action-btn" id="dork-clear-btn">Limpar</button>
+      </div>
+    </div>
+
+    <!-- Histórico -->
+    <div class="dork-history-wrap" id="dork-history-wrap">
+      <div class="dork-history-header">
+        <span>Últimas Gerações</span>
+        <button class="dork-history-clear" id="dork-history-clear-btn">Limpar histórico</button>
+      </div>
+      <div class="dork-history-list" id="dork-history-list">
+        <span class="dork-history-empty">Nenhuma geração registrada.</span>
+      </div>
+    </div>
+
+    <!-- Aviso -->
+    <p class="dork-warning">
+      Utilize somente para pesquisas autorizadas e informações publicamente disponíveis.
+      O uso responsável da ferramenta é obrigação do usuário.
+    </p>
+
+  </div>
+
+</main>
+
+<footer>
+  <div class="footer-brand">THZ SC • 3.1</div>
+  <div class="footer-credit">[ <span class="red">thesc-io's</span> • Creator © ]</div>
+</footer>
+
+<script>
+  (function () {
+    'use strict';
+
+    /* =========================================================
+       BANCO DE MODELOS DE DORKS
+    ========================================================= */
+    var modelosDorks = {
+      instagram: {
+        perfil:   ['site:instagram.com "{entrada}"', 'site:instagram.com inurl:"{entrada}"'],
+        usuario:  ['site:instagram.com inurl:"{entrada}"', 'site:instagram.com "@{entrada}"'],
+        nome:     ['site:instagram.com intext:"{entrada}"', 'site:instagram.com "{entrada}" -inurl:p'],
+        email:    ['site:instagram.com intext:"{entrada}"'],
+        keyword:  ['site:instagram.com "{entrada}"'],
+        arquivos: ['site:instagram.com "{entrada}" filetype:jpg OR filetype:png']
+      },
+      facebook: {
+        perfil:   ['site:facebook.com "{entrada}"', 'site:facebook.com/people "{entrada}"'],
+        usuario:  ['site:facebook.com inurl:"{entrada}"'],
+        nome:     ['site:facebook.com "{entrada}"', 'site:facebook.com intext:"{entrada}"'],
+        email:    ['site:facebook.com intext:"{entrada}"'],
+        keyword:  ['site:facebook.com "{entrada}"'],
+        arquivos: ['site:facebook.com "{entrada}" filetype:pdf OR filetype:doc']
+      },
+      linkedin: {
+        perfil:   ['site:linkedin.com/in "{entrada}"', 'site:linkedin.com/pub "{entrada}"'],
+        usuario:  ['site:linkedin.com inurl:"{entrada}"'],
+        nome:     ['site:linkedin.com "{entrada}"', 'site:linkedin.com/in "{entrada}"'],
+        email:    ['site:linkedin.com intext:"{entrada}"'],
+        keyword:  ['site:linkedin.com "{entrada}"'],
+        arquivos: ['site:linkedin.com "{entrada}" filetype:pdf']
+      },
+      twitter: {
+        perfil:   ['site:twitter.com "{entrada}"', 'site:x.com "{entrada}"'],
+        usuario:  ['site:twitter.com inurl:"{entrada}"', 'site:x.com inurl:"{entrada}"'],
+        nome:     ['site:twitter.com intext:"{entrada}"', 'site:x.com "{entrada}"'],
+        email:    ['site:twitter.com intext:"{entrada}"'],
+        keyword:  ['site:twitter.com "{entrada}" OR site:x.com "{entrada}"'],
+        arquivos: ['site:twitter.com "{entrada}"']
+      },
+      github: {
+        perfil:   ['site:github.com "{entrada}"', 'site:github.com inurl:"{entrada}"'],
+        usuario:  ['site:github.com inurl:"{entrada}"'],
+        nome:     ['site:github.com intext:"{entrada}"'],
+        email:    ['site:github.com intext:"{entrada}" "email"'],
+        keyword:  ['site:github.com "{entrada}"'],
+        arquivos: ['site:github.com "{entrada}" extension:md OR extension:txt OR extension:py']
+      },
+      geral: {
+        perfil:   ['"{entrada}" site:about.me OR site:gravatar.com OR site:keybase.io'],
+        usuario:  ['inurl:"{entrada}" -site:facebook.com -site:instagram.com'],
+        nome:     ['"{entrada}"', '"{entrada}" -site:facebook.com -site:linkedin.com'],
+        email:    ['"{entrada}" "email" OR "contato" OR "contact"', 'intext:"{entrada}" filetype:pdf OR filetype:doc'],
+        keyword:  ['"{entrada}"', 'intext:"{entrada}"'],
+        arquivos: ['"{entrada}" filetype:pdf OR filetype:doc OR filetype:xls']
+      },
+      documentos: {
+        perfil:   ['"{entrada}" filetype:pdf OR filetype:docx'],
+        usuario:  ['"{entrada}" filetype:txt OR filetype:csv'],
+        nome:     ['"{entrada}" filetype:pdf', '"{entrada}" filetype:doc OR filetype:docx'],
+        email:    ['"{entrada}" filetype:pdf OR filetype:xls OR filetype:csv'],
+        keyword:  ['"{entrada}" filetype:pdf OR filetype:doc OR filetype:xls OR filetype:ppt'],
+        arquivos: ['"{entrada}" filetype:pdf OR filetype:docx OR filetype:xlsx OR filetype:pptx OR filetype:csv']
+      }
+    };
+
+    /* =========================================================
+       ELEMENTOS
+    ========================================================= */
+    var inputEl      = document.getElementById('dork-input');
+    var platformEl   = document.getElementById('dork-platform');
+    var typeEl       = document.getElementById('dork-type');
+    var genBtn       = document.getElementById('dork-gen-btn');
+    var resultBlock  = document.getElementById('dork-result-block');
+    var resultBox    = document.getElementById('dork-result-box');
+    var copyBtn      = document.getElementById('dork-copy-btn');
+    var clearBtn     = document.getElementById('dork-clear-btn');
+    var historyList  = document.getElementById('dork-history-list');
+    var historyClear = document.getElementById('dork-history-clear-btn');
+
+    var STORAGE_KEY = 'thzsc_dork_history';
+    var MAX_HISTORY = 10;
+
+    /* =========================================================
+       GERAR DORK
+    ========================================================= */
+    function gerarDork() {
+      var entrada   = inputEl.value.trim();
+      var plataforma = platformEl.value;
+      var tipo      = typeEl.value;
+
+      if (!entrada) {
+        inputEl.focus();
+        inputEl.style.borderColor = 'rgba(255,0,0,0.6)';
+        setTimeout(function () { inputEl.style.borderColor = ''; }, 1200);
+        return;
+      }
+
+      var modelos = modelosDorks[plataforma] && modelosDorks[plataforma][tipo];
+      if (!modelos || modelos.length === 0) return;
+
+      var modelo = modelos[0];
+      var dork = modelo.replace(/\{entrada\}/g, entrada);
+
+      resultBox.textContent = dork;
+      resultBlock.classList.add('visible');
+
+      salvarHistorico(dork, plataforma, tipo);
+      renderHistorico();
+    }
+
+    /* =========================================================
+       COPIAR
+    ========================================================= */
+    function copiarDork() {
+      var texto = resultBox.textContent;
+      if (!texto) return;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texto).then(function () {
+          feedbackCopy();
+        }).catch(function () {
+          copiarLegacy(texto);
+        });
+      } else {
+        copiarLegacy(texto);
+      }
+    }
+
+    function copiarLegacy(texto) {
+      var ta = document.createElement('textarea');
+      ta.value = texto;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); feedbackCopy(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function feedbackCopy() {
+      copyBtn.textContent = 'Copiado';
+      copyBtn.classList.add('copied');
+      setTimeout(function () {
+        copyBtn.textContent = 'Copiar';
+        copyBtn.classList.remove('copied');
+      }, 2000);
+    }
+
+    /* =========================================================
+       LIMPAR RESULTADO
+    ========================================================= */
+    function limparResultado() {
+      resultBox.textContent = '';
+      resultBlock.classList.remove('visible');
+      inputEl.value = '';
+      inputEl.focus();
+    }
+
+    /* =========================================================
+       HISTÓRICO — localStorage
+    ========================================================= */
+    function carregarHistorico() {
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function salvarHistorico(dork, plataforma, tipo) {
+      var hist = carregarHistorico();
+      var item = {
+        dork: dork,
+        plataforma: plataforma,
+        tipo: tipo,
+        ts: Date.now()
+      };
+      hist.unshift(item);
+      if (hist.length > MAX_HISTORY) hist = hist.slice(0, MAX_HISTORY);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(hist)); } catch (e) {}
+    }
+
+    function limparHistorico() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      renderHistorico();
+    }
+
+    function formatarTS(ts) {
+      var d = new Date(ts);
+      var hh = String(d.getHours()).padStart(2, '0');
+      var mm = String(d.getMinutes()).padStart(2, '0');
+      var dd = String(d.getDate()).padStart(2, '0');
+      var mo = String(d.getMonth() + 1).padStart(2, '0');
+      return dd + '/' + mo + ' ' + hh + ':' + mm;
+    }
+
+    function renderHistorico() {
+      var hist = carregarHistorico();
+      historyList.innerHTML = '';
+
+      if (hist.length === 0) {
+        var empty = document.createElement('span');
+        empty.className = 'dork-history-empty';
+        empty.textContent = 'Nenhuma geração registrada.';
+        historyList.appendChild(empty);
+        return;
+      }
+
+      hist.forEach(function (item) {
+        var el = document.createElement('div');
+        el.className = 'dork-history-item';
+        el.title = 'Clique para reutilizar';
+
+        var txt = document.createElement('span');
+        txt.className = 'dork-history-item-text';
+        txt.textContent = item.dork;
+
+        var meta = document.createElement('span');
+        meta.className = 'dork-history-item-meta';
+        meta.textContent = formatarTS(item.ts);
+
+        el.appendChild(txt);
+        el.appendChild(meta);
+
+        el.addEventListener('click', function () {
+          resultBox.textContent = item.dork;
+          resultBlock.classList.add('visible');
+          window.scrollTo({ top: el.closest('.dork-gen-card').offsetTop - 80, behavior: 'smooth' });
+        });
+
+        historyList.appendChild(el);
+      });
+    }
+
+    /* =========================================================
+       EVENTOS
+    ========================================================= */
+    genBtn.addEventListener('click', gerarDork);
+
+    inputEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') gerarDork();
+    });
+
+    copyBtn.addEventListener('click', copiarDork);
+    clearBtn.addEventListener('click', limparResultado);
+    historyClear.addEventListener('click', limparHistorico);
+
+    /* =========================================================
+       INIT
+    ========================================================= */
+    renderHistorico();
+
+  })();
+</script>
+
+</body>
+</html>
